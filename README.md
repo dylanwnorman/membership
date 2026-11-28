@@ -12,3 +12,6 @@ Upload one file to the Lessons → Download attachment field. Published lesson p
 
 ## Rich text articles
 Enable rich text on the Article long-text field. Airtable returns Markdown; the lesson renderer supports standard Markdown, GFM tables/strikethrough/task lists, normalizes bare Airtable checklist markers, and preserves soft line breaks. Checklist boxes are display-only and independent of lesson completion. Raw HTML is intentionally not rendered. Airtable-specific formatting may differ from the editor.
+
+## Downloads library
+The Downloads shortcut on the lesson dashboard opens /downloads, available only to authorized members. It lists the first attachment from each published lesson, grouped by Airtable section and sorted by section and lesson Order. Each item shows the filename, links to its source lesson, and uses the same protected download endpoint. Resources from unpublished lessons or empty attachment fields are omitted.
