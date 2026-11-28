@@ -6,3 +6,6 @@ Airtable Users Administrator checkbox grants admin access only to active authent
 Configure distributed login and registration rate limiting before public rollout. Email ownership is not verified. Anyone with a valid shop code can register and immediately access lessons; keep codes private and rotate leaked codes. Airtable lacks a unique constraint, so simultaneous registration of the same email can produce duplicates; login rejects duplicate emails. Restrict Airtable collaborator access to password hashes and Administrator fields. No live build or integration test performed.
 ## Content
 Sections and Lessons managed in Airtable. Sections and lessons are sorted by Order, and the dashboard groups published lessons by their linked Section. Unassigned published lessons appear under Other lessons; Article is Markdown, Video is YouTube URL. Completion is linked on Users.
+
+## Lesson downloads
+Upload one file to the Lessons → Download attachment field. Published lesson pages show a Download file button only when an attachment exists. The server verifies current member/shop access, retrieves a fresh Airtable attachment URL and streams the first file as a download with its original filename. If multiple files are attached, only the first is served. Hosting runtime and transfer limits apply; test large files in production.
