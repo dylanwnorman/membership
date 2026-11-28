@@ -15,3 +15,6 @@ Enable rich text on the Article long-text field. Airtable returns Markdown; the 
 
 ## Downloads library
 The Downloads shortcut on the lesson dashboard opens /downloads, available only to authorized members. It lists the first attachment from each published lesson, grouped by Airtable section and sorted by section and lesson Order. Each item shows the filename, links to its source lesson, and uses the same protected download endpoint. Resources from unpublished lessons or empty attachment fields are omitted.
+
+## Dashboard shortcuts
+The home header contains only the Account navigation button (and membership title). Sign out is on /account. app/Shortcuts.jsx defines the shortcut list above Lessons; add entries to the array to extend the responsive wrapping flex layout.
