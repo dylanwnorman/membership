@@ -12,6 +12,8 @@
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
     "jose": "^6.1.0",
-    "bcryptjs": "^3.0.2"
+    "bcryptjs": "^3.0.2",
+    "remark-gfm": "^4.0.1",
+    "remark-breaks": "^4.0.0"
   }
 }
