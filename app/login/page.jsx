@@ -1,0 +1,2 @@
+import {login} from '../actions';
+export default async function Login({searchParams}){const p=await searchParams;return <section className="login"><h1>Sign in</h1><form action={login}><label>Email<input name="email" type="email" required autoComplete="email"/></label><label>Password<input name="password" type="password" required autoComplete="current-password" maxLength={72}/></label>{p.error&&<p role="alert">Unable to sign in. Check your credentials or contact your administrator.</p>}<button>Sign in</button></form></section>}
