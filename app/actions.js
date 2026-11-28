@@ -35,10 +35,14 @@ export async function register(form){
  let shops,existing;
  try{shops=(await list(SHOPS)).filter(s=>s.fields.Code===code);if(shops.length===1)existing=await list(USERS,{email});}catch{redirect('/register?error=service');}
  if(shops.length!==1)redirect('/register?error=1');
- if(existing.length)redirect('/register?submitted=1');
- try{const hash=await bcrypt.hash(password,12);
- await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:false,Administrator:false,Shop:[shops[0].id],'Password Hash':hash}})});}catch{redirect('/register?error=service');}
- redirect('/register?submitted=1');
+ if(existing.length)redirect('/register?error=existing');
+ let created,hash;
+ try{hash=await bcrypt.hash(password,12);
+ created=await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:true,Administrator:false,Shop:[shops[0].id],'Password Hash':hash}})});
+ if(!validId(created.id)||created.fields?.Active!==true)throw Error('Account creation incomplete');
+ await setSession(created.id,hash);
+ }catch{redirect('/register?error=service');}
+ redirect('/');
 }
 export async function createMember(previous,form){
  await administrator();
