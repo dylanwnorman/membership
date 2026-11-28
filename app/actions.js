@@ -1,10 +1,10 @@
 'use server';
 import bcrypt from 'bcryptjs';
-import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
+import {randomBytes} from 'node:crypto';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { api,list,member,setSession,validId,administrator,USERS,LESSONS } from '../lib/data';
+import { api,list,member,setSession,validId,administrator,USERS,LESSONS,SHOPS } from '../lib/data';
 export async function login(form){
  const email=String(form.get('email')||'').trim().toLowerCase(),password=String(form.get('password')||'');
  if(!email||email.length>254||Buffer.byteLength(password,'utf8')>72||!password)redirect('/login?error=1');
@@ -29,22 +29,26 @@ export async function changePassword(form){
 }
 
 function identity(form){const name=String(form.get('name')||'').trim(),email=String(form.get('email')||'').trim().toLowerCase();return {name,email,valid:name.length>0&&name.length<=120&&email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)};}
-function same(a,b){return timingSafeEqual(createHash('sha256').update(a).digest(),createHash('sha256').update(b).digest());}
 export async function register(form){
- const {name,email,valid}=identity(form),password=String(form.get('password')||''),confirm=String(form.get('confirm')||''),code=String(form.get('code')||''),secret=process.env.COMPANY_CODE;
- if(!secret||secret.length<16||code.length>256||!same(code,secret)||!valid||password!==confirm||password.length<12||Buffer.byteLength(password,'utf8')>72)redirect('/register?error=1');
+ const {name,email,valid}=identity(form),password=String(form.get('password')||''),confirm=String(form.get('confirm')||''),code=String(form.get('code')||'');
+ if(!code.trim()||code.length>256||!valid||password!==confirm||password.length<12||Buffer.byteLength(password,'utf8')>72)redirect('/register?error=1');
+ const shops=(await list(SHOPS,{shopCode:code})).filter(s=>s.fields.Code===code);
+ if(shops.length!==1)redirect('/register?error=1');
  if((await list(USERS,{email})).length)redirect('/register?submitted=1');
  const hash=await bcrypt.hash(password,12);
- await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:false,Administrator:false,'Password Hash':hash}})});
+ await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:false,Administrator:false,Shop:[shops[0].id],'Password Hash':hash}})});
  redirect('/register?submitted=1');
 }
 export async function createMember(previous,form){
  await administrator();
  const {name,email,valid}=identity(form);
  if(!valid)return {error:'Enter a valid name and email.'};
+ const shopId=String(form.get('shop')||'');
+ if(!validId(shopId))return {error:'Select a shop.'};
+ const shops=await list(SHOPS);if(!shops.some(s=>s.id===shopId&&s.fields.Name))return {error:'Select an existing shop.'};
  if((await list(USERS,{email})).length)return {error:'An account already uses this email.'};
  const password=randomBytes(24).toString('base64url'),hash=await bcrypt.hash(password,12);
- await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:form.get('active')==='on',Administrator:false,'Password Hash':hash}})});
+ await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:form.get('active')==='on',Administrator:false,Shop:[shopId],'Password Hash':hash}})});
  revalidatePath('/admin');return {email,password};
 }
 export async function setMemberAccess(form){
