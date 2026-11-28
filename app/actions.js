@@ -32,11 +32,12 @@ function identity(form){const name=String(form.get('name')||'').trim(),email=Str
 export async function register(form){
  const {name,email,valid}=identity(form),password=String(form.get('password')||''),confirm=String(form.get('confirm')||''),code=String(form.get('code')||'');
  if(!code.trim()||code.length>256||!valid||password!==confirm||password.length<12||Buffer.byteLength(password,'utf8')>72)redirect('/register?error=1');
- const shops=(await list(SHOPS,{shopCode:code})).filter(s=>s.fields.Code===code);
+ let shops,existing;
+ try{shops=(await list(SHOPS)).filter(s=>s.fields.Code===code);if(shops.length===1)existing=await list(USERS,{email});}catch{redirect('/register?error=service');}
  if(shops.length!==1)redirect('/register?error=1');
- if((await list(USERS,{email})).length)redirect('/register?submitted=1');
- const hash=await bcrypt.hash(password,12);
- await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:false,Administrator:false,Shop:[shops[0].id],'Password Hash':hash}})});
+ if(existing.length)redirect('/register?submitted=1');
+ try{const hash=await bcrypt.hash(password,12);
+ await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:false,Administrator:false,Shop:[shops[0].id],'Password Hash':hash}})});}catch{redirect('/register?error=service');}
  redirect('/register?submitted=1');
 }
 export async function createMember(previous,form){
