@@ -14,6 +14,7 @@
     "jose": "^6.1.0",
     "bcryptjs": "^3.0.2",
     "remark-gfm": "^4.0.1",
-    "remark-breaks": "^4.0.0"
+    "remark-breaks": "^4.0.0",
+    "lucide-react": "^0.468.0"
   }
 }
