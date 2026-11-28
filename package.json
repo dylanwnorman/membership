@@ -1,5 +1,5 @@
 {
-  "name": "test-membership",
+  "name": "membership",
   "private": true,
   "scripts": {
     "dev": "next dev",
