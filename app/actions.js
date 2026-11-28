@@ -56,12 +56,12 @@ export async function createMember(previous,form){
  if((await list(USERS,{email})).length)return {error:'An account already uses this email.'};
  const password=randomBytes(24).toString('base64url'),hash=await bcrypt.hash(password,12);
  await api(USERS,'',{method:'POST',body:JSON.stringify({fields:{Name:name,Email:email,Active:form.get('active')==='on',Administrator:false,Shop:[shopId],'Password Hash':hash}})});
- revalidatePath('/admin');return {email,password};
+ revalidatePath('/account');return {email,password};
 }
 export async function setMemberAccess(form){
  const admin=await administrator(),id=String(form.get('id')||'');if(!validId(id)||id===admin.id)throw Error('Invalid member');
  const target=await api(USERS,'/'+id);if(target.fields.Administrator)throw Error('Manage administrator access in Airtable');
- await api(USERS,'/'+id,{method:'PATCH',body:JSON.stringify({fields:{Active:form.get('active')==='true'}})});revalidatePath('/admin');
+ await api(USERS,'/'+id,{method:'PATCH',body:JSON.stringify({fields:{Active:form.get('active')==='true'}})});revalidatePath('/account');
 }
 
 export async function setShopAccess(form){
@@ -69,5 +69,18 @@ export async function setShopAccess(form){
  const id=String(form.get('id')||'');if(!validId(id))throw Error('Invalid shop');
  const shop=await api(SHOPS,'/'+id);if(!shop.fields.Name)throw Error('Invalid shop');
  await api(SHOPS,'/'+id,{method:'PATCH',body:JSON.stringify({fields:{Active:form.get('active')==='true'}})});
- revalidatePath('/admin');
+ revalidatePath('/account');
+}
+
+export async function updateProfile(form){
+ const u=await member(),{name,email,valid}=identity(form);
+ const current=String(form.get('current')||'');
+ if(!valid)redirect('/account?profileError=invalid');
+ if(!current||Buffer.byteLength(current,'utf8')>72||!await bcrypt.compare(current,String(u.fields['Password Hash']||'')).catch(()=>false))redirect('/account?profileError=current');
+ let matches;
+ try{matches=await list(USERS,{email});}catch{redirect('/account?profileError=service');}
+ if(matches.some(m=>m.id!==u.id))redirect('/account?profileError=duplicate');
+ try{await api(USERS,'/'+u.id,{method:'PATCH',body:JSON.stringify({fields:{Name:name,Email:email}})});}catch{redirect('/account?profileError=service');}
+ revalidatePath('/account');revalidatePath('/');
+ redirect('/account?profileSuccess=1');
 }
