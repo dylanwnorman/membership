@@ -9,3 +9,6 @@ Sections and Lessons managed in Airtable. Sections and lessons are sorted by Ord
 
 ## Lesson downloads
 Upload one file to the Lessons → Download attachment field. Published lesson pages show a Download file button only when an attachment exists. The server verifies current member/shop access, retrieves a fresh Airtable attachment URL and streams the first file as a download with its original filename. If multiple files are attached, only the first is served. Hosting runtime and transfer limits apply; test large files in production.
+
+## Rich text articles
+Enable rich text on the Article long-text field. Airtable returns Markdown; the lesson renderer supports standard Markdown, GFM tables/strikethrough/task lists, normalizes bare Airtable checklist markers, and preserves soft line breaks. Checklist boxes are display-only and independent of lesson completion. Raw HTML is intentionally not rendered. Airtable-specific formatting may differ from the editor.
