@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import {member} from '../../lib/data';
+import {changePassword} from '../actions';
+export const dynamic='force-dynamic';
+export default async function Account({searchParams}){await member();const p=await searchParams;return <><header><Link href="/">← All lessons</Link></header><section className="login"><h1>Change password</h1><form action={changePassword}><label>Current password<input name="current" type="password" autoComplete="current-password" required maxLength={72}/></label><label>New password<input name="new" type="password" autoComplete="new-password" required minLength={12} maxLength={72}/></label><label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" required minLength={12} maxLength={72}/></label><p className="muted">Use at least 12 characters, no more than 72 UTF-8 bytes, and a different password.</p>{p.error&&<p role="alert">{p.error==='current'?'Current password is incorrect.':'Passwords must match and meet the requirements.'}</p>}{p.success&&<p role="status">Password updated successfully.</p>}<button>Update password</button></form></section></>}
